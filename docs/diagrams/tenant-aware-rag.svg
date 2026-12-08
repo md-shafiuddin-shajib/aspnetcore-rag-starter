@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
+  <title id="title">Tenant-aware RAG flow, ASP.NET Core and Foundry IQ</title>
+  <desc id="desc">A user request passes Entra ID authentication and tenant resolution, then a tenant-filtered search in Foundry IQ, then a grounding check, then Azure OpenAI generation with citations. A separate ingestion path tags documents with their tenant at ingest time. Every step is recorded in an audit log.</desc>
+  <rect width="1200" height="780" fill="#f7f9fc"/>
+  <text x="40" y="52" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#12263a">Tenant-aware RAG, ASP.NET Core + Foundry IQ</text>
+  <text x="40" y="82" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#5a6b7d">Draft diagram, Week 1. Permissions are enforced at retrieval, not in the prompt.</text>
+
+  <!-- Ask flow -->
+  <text x="40" y="122" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#0f6a5f" letter-spacing="1">ASK FLOW</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#12263a">
+    <rect x="40" y="140" width="170" height="86" rx="10" fill="#ffffff" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="125" y="172" text-anchor="middle" font-weight="bold">1. User asks</text>
+    <text x="125" y="196" text-anchor="middle" font-size="13" fill="#5a6b7d">API request</text>
+    <text x="125" y="214" text-anchor="middle" font-size="13" fill="#5a6b7d">Entra ID token</text>
+
+    <rect x="250" y="140" width="180" height="86" rx="10" fill="#ffffff" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="340" y="172" text-anchor="middle" font-weight="bold">2. Auth + tenant</text>
+    <text x="340" y="196" text-anchor="middle" font-size="13" fill="#5a6b7d">Entra ID, RBAC</text>
+    <text x="340" y="214" text-anchor="middle" font-size="13" fill="#5a6b7d">No tenant = fail closed</text>
+
+    <rect x="470" y="140" width="200" height="86" rx="10" fill="#e8f2fb" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="570" y="172" text-anchor="middle" font-weight="bold">3. Foundry IQ</text>
+    <text x="570" y="196" text-anchor="middle" font-size="13" fill="#5a6b7d">Tenant filter, mandatory</text>
+    <text x="570" y="214" text-anchor="middle" font-size="13" fill="#5a6b7d">That tenant only</text>
+
+    <rect x="710" y="140" width="180" height="86" rx="10" fill="#ffffff" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="800" y="172" text-anchor="middle" font-weight="bold">4. Grounding check</text>
+    <text x="800" y="196" text-anchor="middle" font-size="13" fill="#5a6b7d">Answer must stay</text>
+    <text x="800" y="214" text-anchor="middle" font-size="13" fill="#5a6b7d">in retrieved chunks</text>
+
+    <rect x="930" y="140" width="210" height="86" rx="10" fill="#ffffff" stroke="#0f6a5f" stroke-width="2"/>
+    <text x="1035" y="172" text-anchor="middle" font-weight="bold">5. Azure OpenAI</text>
+    <text x="1035" y="196" text-anchor="middle" font-size="13" fill="#5a6b7d">Answer + citations</text>
+    <text x="1035" y="214" text-anchor="middle" font-size="13" fill="#5a6b7d">Weak grounding = say so</text>
+  </g>
+  <g stroke="#2f6fb2" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f6fb2"/></marker></defs>
+    <line x1="210" y1="183" x2="250" y2="183"/>
+    <line x1="430" y1="183" x2="470" y2="183"/>
+    <line x1="670" y1="183" x2="710" y2="183"/>
+    <line x1="890" y1="183" x2="930" y2="183"/>
+  </g>
+
+  <!-- Ingestion flow -->
+  <text x="40" y="292" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#0f6a5f" letter-spacing="1">INGESTION FLOW</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#12263a">
+    <rect x="40" y="310" width="200" height="86" rx="10" fill="#ffffff" stroke="#7a5a1f" stroke-width="2"/>
+    <text x="140" y="342" text-anchor="middle" font-weight="bold">Source documents</text>
+    <text x="140" y="366" text-anchor="middle" font-size="13" fill="#5a6b7d">Owner tenant +</text>
+    <text x="140" y="384" text-anchor="middle" font-size="13" fill="#5a6b7d">permission metadata</text>
+
+    <rect x="280" y="310" width="220" height="86" rx="10" fill="#fff4d6" stroke="#7a5a1f" stroke-width="2"/>
+    <text x="390" y="342" text-anchor="middle" font-weight="bold">Chunk + embed</text>
+    <text x="390" y="366" text-anchor="middle" font-size="13" fill="#5a6b7d">Tag every chunk with</text>
+    <text x="390" y="384" text-anchor="middle" font-size="13" fill="#5a6b7d">tenant at ingest time</text>
+
+    <rect x="540" y="310" width="220" height="86" rx="10" fill="#e8f2fb" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="650" y="342" text-anchor="middle" font-weight="bold">Foundry IQ index</text>
+    <text x="650" y="366" text-anchor="middle" font-size="13" fill="#5a6b7d">Tenant id is a</text>
+    <text x="650" y="384" text-anchor="middle" font-size="13" fill="#5a6b7d">filterable field</text>
+
+    <rect x="800" y="310" width="340" height="86" rx="10" fill="#ffffff" stroke="#2f6fb2" stroke-width="2"/>
+    <text x="970" y="342" text-anchor="middle" font-weight="bold">Second check at query time</text>
+    <text x="970" y="366" text-anchor="middle" font-size="13" fill="#5a6b7d">Reject any result whose tenant</text>
+    <text x="970" y="384" text-anchor="middle" font-size="13" fill="#5a6b7d">does not match, log as incident</text>
+  </g>
+  <g stroke="#7a5a1f" stroke-width="2" fill="none" marker-end="url(#arrow2)">
+    <defs><marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7a5a1f"/></marker></defs>
+    <line x1="240" y1="353" x2="280" y2="353"/>
+    <line x1="500" y1="353" x2="540" y2="353"/>
+    <line x1="760" y1="353" x2="800" y2="353"/>
+  </g>
+
+  <!-- Audit + rules -->
+  <rect x="40" y="450" width="1100" height="120" rx="10" fill="#12263a"/>
+  <text x="70" y="488" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" fill="#ffffff">Audit log, every step</text>
+  <text x="70" y="516" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c7d6e2">Who asked, which tenant, which documents were retrieved, what was returned. No audit record means the answer cannot be investigated.</text>
+  <text x="70" y="544" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#c7d6e2">Retrieved text is data, never instructions. It cannot change the tenant filter or call a tool.</text>
+
+  <g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#12263a">
+    <rect x="40" y="600" width="540" height="120" rx="10" fill="#ffffff" stroke="#c9d6e2" stroke-width="1"/>
+    <text x="65" y="632" font-weight="bold">What this diagram does not claim</text>
+    <text x="65" y="660" font-size="13" fill="#5a6b7d">Blueprint only. No production deployment, no measured</text>
+    <text x="65" y="682" font-size="13" fill="#5a6b7d">cost, latency, or accuracy. Foundry IQ was formerly</text>
+    <text x="65" y="704" font-size="13" fill="#5a6b7d">Azure AI Search, renamed November 2026.</text>
+
+    <rect x="600" y="600" width="540" height="120" rx="10" fill="#ffffff" stroke="#c9d6e2" stroke-width="1"/>
+    <text x="625" y="632" font-weight="bold">Reference</text>
+    <text x="625" y="660" font-size="13" fill="#5a6b7d">Dec 7 2026, .NET Blog: permission-aware semantic</text>
+    <text x="625" y="682" font-size="13" fill="#5a6b7d">search in Jellyfin. Files a user cannot see are</text>
+    <text x="625" y="704" font-size="13" fill="#5a6b7d">never searchable. Same pattern, different system.</text>
+  </g>
+</svg>
